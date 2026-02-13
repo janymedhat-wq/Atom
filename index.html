@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulating Hydrogen Atom: A C++ and OpenGL Approach</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;600&display=swap');
+
+        :root {
+            --academic-blue: #1a365d;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fcfcfc;
+            color: #1a202c;
+            line-height: 1.6;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Particle Canvas Styling */
+        #particle-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        h1, h2, h3, .serif {
+            font-family: 'Libre Baskerville', serif;
+            color: var(--academic-blue);
+        }
+
+        .main-wrapper {
+            position: relative;
+            z-index: 1;
+        }
+
+        .iframe-container {
+            position: relative;
+            width: 100%;
+            height: 600px;
+            border: 1px solid #cbd5e0;
+            background: #000;
+            border-radius: 4px;
+            pointer-events: auto; /* Ensure iframe is interactive */
+        }
+
+        .iframe-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .book-cover {
+            width: 180px; 
+            margin: 0 auto;
+            aspect-ratio: 2 / 3;
+            background: #1a365d;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            color: white;
+            text-align: center;
+            border-radius: 2px 6px 6px 2px;
+            box-shadow: 5px 15px 25px rgba(0,0,0,0.15);
+            border-left: 6px solid #102a43;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+        
+        .book-cover:hover {
+            transform: translateY(-5px);
+        }
+
+        .cover-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            opacity: 0.9;
+        }
+
+        .cover-content {
+            position: relative;
+            z-index: 2;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 1rem;
+            background: linear-gradient(to bottom, rgba(26, 54, 93, 0.9) 0%, rgba(26, 54, 93, 0.4) 50%, rgba(26, 54, 93, 0.9) 100%);
+        }
+
+        footer {
+            border-top: 1px solid #e2e8f0;
+            margin-top: 4rem;
+            padding: 2rem 0;
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .latex-style {
+            font-variant-caps: small-caps;
+            letter-spacing: 0.05em;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 lg:p-12">
+
+    <!-- Interactive Background Canvas -->
+    <canvas id="particle-canvas"></canvas>
+
+    <div class="max-w-6xl mx-auto main-wrapper">
+        <!-- Academic Header -->
+        <header class="mb-12 border-b-2 border-slate-200 pb-8">
+            <p class="latex-style text-slate-500 font-semibold mb-2 uppercase tracking-widest text-sm">Monograph on Scientific Computing</p>
+            <h1 class="text-4xl md:text-5xl font-bold leading-tight">Simulating Hydrogen Atom: <br><span class="italic text-slate-700 text-3xl md:text-4xl text-pretty">A C++ and OpenGL Approach</span></h1>
+        </header>
+
+        <div class="grid lg:grid-cols-12 gap-12">
+            <!-- Sidebar / Book Info -->
+            <aside class="lg:col-span-4 space-y-8">
+                <div class="flex justify-center lg:justify-start">
+                    <div class="book-cover">
+                        <img src="hydrogen.png" alt="Book Cover Background" class="cover-image">
+                       
+                    </div>
+                </div>
+
+                <div class="space-y-4 pt-4">
+                    <h3 class="text-lg font-bold border-b pb-2">Publication Details</h3>
+                    <ul class="text-sm space-y-2">
+                        <li><strong>Author:</strong> Medhat</li>
+                        <li><strong>Subject:</strong> Computational Physics</li>
+                        <li><strong>Language:</strong> English</li>
+                        <li><strong>Keywords:</strong> Quantum Mechanics, GLSL, Computer Graphics, Physics Simulation.</li>
+                    </ul>
+                </div>
+
+                <div class="p-6 bg-white/70 backdrop-blur-sm border border-slate-200 rounded">
+                    <h3 class="text-md font-bold mb-3">Abstract</h3>
+                    <p class="text-sm text-slate-600 italic leading-relaxed">
+                        "This text provides a rigorous introduction to the numerical simulation of atomic structures. 
+                        By leveraging the parallel processing power of modern GPUs via OpenGL, we visualize 
+                        complex probability densities derived from the Schrödinger equation."
+                    </p>
+                </div>
+            </aside>
+
+            <!-- Main Content / Iframe -->
+            <main class="lg:col-span-8">
+                <section class="mb-10">
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-blue-900 text-white w-8 h-8 rounded-full inline-flex items-center justify-center text-sm mr-3">1</span>
+                        down preview 👇
+                    </h2>
+                    <p class="mb-6 text-slate-700">
+                        The following simulation environment is a live implementation of the algorithms discussed in 
+                        <em>Chapter 7: Solving Spherical Harmonics</em>. This interface allows for real-time manipulation of quantum numbers ($n, l, m$) to observe changes in the electron cloud.
+                    </p>
+                    
+                    <div class="iframe-container shadow-inner">
+                        <iframe 
+                            src="https://www.kavang.com/atom" 
+                            title="Hydrogen Atom Scientific Simulation"
+                            allow="autoplay; fullscreen">
+                        </iframe>
+                    </div>
+                    <p class="mt-4 text-xs text-slate-500 italic text-center">
+                        Fig 1.1: Real-time volumetric rendering of the Hydrogen probability density function.
+                    </p>
+                </section>
+
+                <section>
+                    <h2 class="text-2xl font-bold mb-6 flex items-center">
+                        <span class="bg-blue-900 text-white w-8 h-8 rounded-full inline-flex items-center justify-center text-sm mr-3">2</span>
+                        Key Learning Objectives
+                    </h2>
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <div class="border-l-2 border-slate-200 pl-4">
+                            <h4 class="font-bold text-sm uppercase text-slate-500 mb-2 tracking-wide">Mathematical Modeling</h4>
+                            <p class="text-sm text-slate-600">Implementation of the Radial Wave Function and Angular components in C++.</p>
+                        </div>
+                        <div class="border-l-2 border-slate-200 pl-4">
+                            <h4 class="font-bold text-sm uppercase text-slate-500 mb-2 tracking-wide">Graphics Pipelines</h4>
+                            <p class="text-sm text-slate-600">Utilizing Compute Shaders for volume ray-casting of atomic orbitals.</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer>
+            <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                <p>&copy; 2026 build by Midhat</p>
+                <div class="flex gap-6">
+                    <a href="#" class="hover:text-blue-900 transition">Contact Author</a>
+                    <a href="#" class="hover:text-blue-900 transition">Source Code</a>
+                    <a href="#" class="hover:text-blue-900 transition">Errata</a>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray;
+        let mouse = {
+            x: null,
+            y: null,
+            radius: 150
+        }
+
+        window.addEventListener('mousemove', function(event) {
+            mouse.x = event.x;
+            mouse.y = event.y;
+        });
+
+        class Particle {
+            constructor(x, y, directionX, directionY, size, color) {
+                this.x = x;
+                this.y = y;
+                this.directionX = directionX;
+                this.directionY = directionY;
+                this.size = size;
+                this.color = color;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2, false);
+                ctx.fillStyle = '#1a365d';
+                ctx.fill();
+            }
+            update() {
+                if (this.x > canvas.width || this.x < 0) {
+                    this.directionX = -this.directionX;
+                }
+                if (this.y > canvas.height || this.y < 0) {
+                    this.directionY = -this.directionY;
+                }
+
+                // Check collision with mouse
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx*dx + dy*dy);
+                if (distance < mouse.radius) {
+                    if (mouse.x < this.x && this.x < canvas.width - this.size * 10) {
+                        this.x += 10;
+                    }
+                    if (mouse.x > this.x && this.x > this.size * 10) {
+                        this.x -= 10;
+                    }
+                    if (mouse.y < this.y && this.y < canvas.height - this.size * 10) {
+                        this.y += 10;
+                    }
+                    if (mouse.y > this.y && this.y > this.size * 10) {
+                        this.y -= 10;
+                    }
+                }
+                this.x += this.directionX;
+                this.y += this.directionY;
+                this.draw();
+            }
+        }
+
+        function init() {
+            particlesArray = [];
+            let numberOfParticles = (canvas.height * canvas.width) / 9000;
+            for (let i = 0; i < numberOfParticles; i++) {
+                let size = (Math.random() * 2) + 1;
+                let x = (Math.random() * ((innerWidth - size * 2) - (size * 2)) + size * 2);
+                let y = (Math.random() * ((innerHeight - size * 2) - (size * 2)) + size * 2);
+                let directionX = (Math.random() * 2) - 1;
+                let directionY = (Math.random() * 2) - 1;
+                let color = '#1a365d';
+
+                particlesArray.push(new Particle(x, y, directionX, directionY, size, color));
+            }
+        }
+
+        function connect() {
+            let opacityValue = 1;
+            for (let a = 0; a < particlesArray.length; a++) {
+                for (let b = a; b < particlesArray.length; b++) {
+                    let distance = ((particlesArray[a].x - particlesArray[b].x) * (particlesArray[a].x - particlesArray[b].x))
+                    + ((particlesArray[a].y - particlesArray[b].y) * (particlesArray[a].y - particlesArray[b].y));
+                    if (distance < (canvas.width/7) * (canvas.height/7)) {
+                        opacityValue = 1 - (distance/20000);
+                        ctx.strokeStyle = `rgba(26, 54, 93, ${opacityValue})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(particlesArray[a].x, particlesArray[a].y);
+                        ctx.lineTo(particlesArray[b].x, particlesArray[b].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0,0, innerWidth, innerHeight);
+
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+            }
+            connect();
+        }
+
+        window.addEventListener('resize', function() {
+            canvas.width = innerWidth;
+            canvas.height = innerHeight;
+            mouse.radius = (canvas.height/80) * (canvas.width/80);
+            init();
+        });
+
+        window.addEventListener('mouseout', function() {
+            mouse.x = undefined;
+            mouse.y = undefined;
+        });
+
+        canvas.width = innerWidth;
+        canvas.height = innerHeight;
+        init();
+        animate();
+    </script>
+</body>
+</html>
